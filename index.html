@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewMaster - ตัวไหนดี? เราสรุปให้ครบ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .shopee-orange { background-color: #ee4d2d; }
+        .shopee-text { color: #ee4d2d; }
+        .card-shadow { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .pro-item::before { content: '✓'; color: #10b981; margin-right: 8px; font-weight: bold; }
+        .con-item::before { content: '✕'; color: #ef4444; margin-right: 8px; font-weight: bold; }
+        .category-btn.active {
+            background-color: #ee4d2d;
+            color: white;
+            border-color: #ee4d2d;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .admin-only { display: none; }
+        body.is-admin .admin-only { display: flex; }
+        
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+    </style>
+</head>
+<body id="main-body">
+
+    <div id="loading" class="loading-overlay">
+        <div class="flex flex-col items-center gap-4">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ee4d2d]"></div>
+            <p class="text-sm text-slate-500">กำลังเชื่อมต่อฐานข้อมูล...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="shopee-orange text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl md:text-2xl font-bold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>
+                ReviewMaster
+            </a>
+            <div class="flex gap-2 items-center">
+                <button onclick="toggleCategoryModal()" class="admin-only bg-orange-600 text-white px-3 md:px-4 py-2 rounded-xl font-bold hover:bg-orange-700 transition text-sm">
+                    + หมวดหมู่
+                </button>
+                <button onclick="toggleAdminModal()" class="admin-only bg-white text-[#ee4d2d] px-3 md:px-4 py-2 rounded-xl font-bold hover:bg-orange-50 transition transform active:scale-95 text-sm">
+                    + รีวิว
+                </button>
+                <button id="auth-btn" onclick="handleAuthClick()" class="bg-white/20 border border-white/30 text-white px-4 py-2 rounded-xl font-bold hover:bg-white/30 transition text-sm flex items-center gap-2">
+                    <span id="auth-text">แอดมิน</span>
+                    <svg id="auth-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-white pt-12 pb-16 border-b text-center px-4">
+        <h1 class="text-3xl md:text-5xl font-bold mb-4 text-slate-900">เลือกซื้อชิ้นไหนดี? <span class="shopee-text">เราหาคำตอบมาให้</span></h1>
+        <p class="text-slate-500 max-w-2xl mx-auto text-lg leading-relaxed">
+            เจาะลึกรีวิวสินค้าจาก Shopee คัดสรรจากประสบการณ์ใช้งานจริง<br>
+            เพื่อให้คุณได้ดีลที่ดีที่สุด
+        </p>
+    </header>
+
+    <div class="sticky top-[72px] bg-white border-b z-40 py-4 shadow-sm">
+        <div class="container mx-auto px-4">
+            <div id="category-tabs" class="flex overflow-x-auto gap-3 pb-2 no-scrollbar"></div>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-10">
+        <div id="reviews-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8"></div>
+        <div id="empty-state" class="hidden text-center py-20">
+            <div class="text-6xl mb-4 text-slate-300">🔍</div>
+            <h3 class="text-xl text-slate-400 font-bold">ยังไม่มีรีวิวในขณะนี้</h3>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 hidden flex items-center justify-center z-[120] p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-bold text-slate-800">เข้าสู่ระบบแอดมิน</h3>
+                <button onclick="toggleLoginModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+            </div>
+            <div class="p-8 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">อีเมลแอดมิน</label>
+                    <input type="email" id="login-email" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">รหัสผ่าน</label>
+                    <input type="password" id="login-pass" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <button onclick="processLogin()" class="w-full shopee-orange text-white py-3 rounded-xl font-bold mt-4 shadow-lg shadow-orange-200">เข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-slate-900/60 hidden flex items-center justify-center z-[100] p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
+            <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-bold text-slate-800">เขียนรีวิวใหม่</h3>
+                <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+            </div>
+            <div class="p-8 space-y-4 max-h-[70vh] overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">หมวดหมู่</label>
+                        <select id="p-category" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl"></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">ชื่อสินค้า</label>
+                        <input type="text" id="p-name" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">URL รูปภาพ</label>
+                        <input type="text" id="p-image" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">ลิงก์ Shopee</label>
+                        <input type="text" id="p-link" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">ราคา (฿)</label>
+                        <input type="number" id="p-price" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">คะแนน (1-5)</label>
+                        <input type="number" id="p-rating" step="0.1" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">รีวิวเจาะลึก</label>
+                    <textarea id="p-desc" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl" rows="4"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-emerald-600 mb-1 text-xs font-bold uppercase tracking-widest">จุดเด่น (แยกด้วย ,)</label>
+                        <textarea id="p-pros" class="w-full p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-red-600 mb-1 text-xs font-bold uppercase tracking-widest">ข้อควรระวัง (แยกด้วย ,)</label>
+                        <textarea id="p-cons" class="w-full p-3 bg-red-50 border border-red-100 rounded-xl text-sm"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t flex gap-4 bg-slate-50">
+                <button onclick="saveProduct()" class="flex-[2] shopee-orange text-white py-4 rounded-2xl font-bold shadow-lg shadow-orange-200 transition transform active:scale-[0.98]">เผยแพร่รีวิว</button>
+                <button onclick="toggleAdminModal()" class="flex-1 bg-white border border-slate-200 text-slate-600 py-4 rounded-2xl font-bold">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="fixed inset-0 bg-slate-900/60 hidden flex items-center justify-center z-[110] p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
+            <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-bold text-slate-800">เพิ่มหมวดหมู่</h3>
+                <button onclick="toggleCategoryModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="text" id="new-category-name" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500" placeholder="ชื่อหมวดหมู่">
+                <button onclick="saveCategory()" class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold active:scale-[0.95] transition">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 mt-20 text-center">
+        <div class="text-white text-xl font-bold mb-4 italic flex items-center justify-center gap-2">
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>
+             ReviewMaster
+        </div>
+        <p class="text-sm px-4">รวมรีวิวและลิ้งค์ Affiliate สินค้า Shopee เพื่อให้คุณไม่พลาดทุกดีลเด็ด</p>
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Config
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'shopee-review-app';
+
+        // Local Admin Config
+        const ADMIN_EMAIL = "orasaphuket4@gmail.com";
+        const ADMIN_PASSWORD = "0621356563";
+
+        // Global State
+        let isAdmin = localStorage.getItem('rv_is_admin') === 'true';
+        let currentCategory = "ทั้งหมด";
+        let products = [];
+        let categories = ["IT/Gadget", "ของใช้ในบ้าน", "เครื่องครัว", "ความงาม", "ไลฟ์สไตล์"];
+        let unsubscribeReviews = null;
+        let unsubscribeCategories = null;
+
+        // --- AUTHENTICATION INIT (FOLLOW RULE 3) ---
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Authentication failed:", error);
+                document.getElementById('loading').innerHTML = `<p class="text-red-500">การเชื่อมต่อล้มเหลว กรุณารีเฟรชหน้าจอ</p>`;
+            }
+        };
+
+        // Watch for auth changes to start listeners
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                console.log("Authenticated as:", user.uid);
+                startListeners();
+            } else {
+                // If not logged in, wait or attempt login
+                initAuth();
+            }
+        });
+
+        // --- FIRESTORE LISTENERS ---
+        function startListeners() {
+            // Guard: Only fetch if authenticated
+            if (!auth.currentUser) return;
+
+            // Clear old listeners if any
+            if (unsubscribeReviews) unsubscribeReviews();
+            if (unsubscribeCategories) unsubscribeCategories();
+
+            // Categories Listener (Strict Path Rule 1)
+            const catRef = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+            unsubscribeCategories = onSnapshot(catRef, (snapshot) => {
+                const cloudCats = snapshot.docs.map(doc => doc.data().name);
+                if(cloudCats.length > 0) categories = cloudCats;
+                renderCategories();
+            }, (err) => console.error("Category listener error:", err));
+
+            // Reviews Listener (Strict Path Rule 1)
+            const prodRef = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
+            unsubscribeReviews = onSnapshot(prodRef, (snapshot) => {
+                products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderProducts();
+                document.getElementById('loading').style.display = 'none';
+            }, (error) => {
+                console.error("Review fetch error:", error);
+                document.getElementById('loading').style.display = 'none';
+            });
+
+            updateAuthUI();
+        }
+
+        // --- Window Exposed Functions ---
+        window.handleAuthClick = () => {
+            if (isAdmin) {
+                if(confirm('ต้องการออกจากระบบหรือไม่?')) {
+                    isAdmin = false;
+                    localStorage.setItem('rv_is_admin', 'false');
+                    updateAuthUI();
+                }
+            } else {
+                toggleLoginModal();
+            }
+        };
+
+        window.toggleLoginModal = () => document.getElementById('loginModal').classList.toggle('hidden');
+        window.toggleAdminModal = () => document.getElementById('adminModal').classList.toggle('hidden');
+        window.toggleCategoryModal = () => document.getElementById('categoryModal').classList.toggle('hidden');
+
+        window.processLogin = () => {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
+                isAdmin = true;
+                localStorage.setItem('rv_is_admin', 'true');
+                updateAuthUI();
+                toggleLoginModal();
+            } else {
+                alert('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+            }
+        };
+
+        function updateAuthUI() {
+            const body = document.getElementById('main-body');
+            const authText = document.getElementById('auth-text');
+            if (isAdmin) {
+                body.classList.add('is-admin');
+                authText.innerText = "ออกจากระบบ";
+            } else {
+                body.classList.remove('is-admin');
+                authText.innerText = "แอดมิน";
+            }
+            renderProducts();
+            updateCategoryDropdown();
+        }
+
+        function updateCategoryDropdown() {
+            const select = document.getElementById('p-category');
+            if(select) select.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        }
+
+        function renderCategories() {
+            const tabs = document.getElementById('category-tabs');
+            const allCats = ["ทั้งหมด", ...categories];
+            tabs.innerHTML = allCats.map(cat => `
+                <button onclick="window.setCategory('${cat}')" class="category-btn whitespace-nowrap px-6 py-2 rounded-full border border-slate-200 font-bold transition shadow-sm ${currentCategory === cat ? 'active' : 'bg-white text-slate-600 hover:bg-slate-50'}">
+                    ${cat}
+                </button>
+            `).join('');
+            updateCategoryDropdown();
+        }
+
+        window.setCategory = (cat) => {
+            currentCategory = cat;
+            renderCategories();
+            renderProducts();
+        };
+
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating);
+            return '<span class="text-yellow-400">' + '★'.repeat(fullStars) + '</span>' + 
+                   '<span class="text-slate-200">' + '★'.repeat(5 - fullStars) + '</span>';
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('reviews-container');
+            const empty = document.getElementById('empty-state');
+            const filtered = currentCategory === "ทั้งหมด" ? products : products.filter(p => p.category === currentCategory);
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            container.innerHTML = filtered.map(p => `
+                <div class="bg-white rounded-[2rem] card-shadow overflow-hidden flex flex-col h-full border border-slate-100 transition hover:shadow-xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="${p.image}" class="w-full h-full object-cover" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Shopee+Product'">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur shadow-sm px-3 py-1 rounded-lg text-xs font-bold shopee-text">
+                            ${p.category}
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">${p.name}</h3>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-2xl font-bold shopee-text">฿${Number(p.price).toLocaleString()}</span>
+                            <div class="text-sm">${renderStars(p.rating)} <span class="text-slate-400 text-xs ml-1">${p.rating}</span></div>
+                        </div>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"${p.desc}"</p>
+                        <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <div>
+                                <h4 class="text-[10px] font-black text-emerald-600 uppercase mb-2">จุดเด่น</h4>
+                                <ul class="space-y-1">${p.pros.map(pro => `<li class="text-[11px] pro-item">${pro}</li>`).join('')}</ul>
+                            </div>
+                            <div>
+                                <h4 class="text-[10px] font-black text-red-500 uppercase mb-2">ข้อพิจารณา</h4>
+                                <ul class="space-y-1">${p.cons.map(con => `<li class="text-[11px] con-item">${con}</li>`).join('')}</ul>
+                            </div>
+                        </div>
+                        <div class="mt-auto flex gap-2">
+                            <a href="${p.link}" target="_blank" class="flex-grow flex items-center justify-center shopee-orange text-white py-4 rounded-2xl font-bold shadow-lg shadow-orange-100 transition hover:brightness-110 active:scale-95">
+                                พิกัดสินค้า Shopee
+                            </a>
+                            ${isAdmin ? `<button onclick="window.deleteProduct('${p.id}')" class="p-4 bg-slate-100 rounded-2xl text-red-500 hover:bg-red-50 transition">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.saveCategory = async () => {
+            if (!auth.currentUser) return;
+            const name = document.getElementById('new-category-name').value.trim();
+            if(!name) return;
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), { name });
+                toggleCategoryModal();
+            } catch (err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
+        };
+
+        window.saveProduct = async () => {
+            if (!auth.currentUser) return;
+            const name = document.getElementById('p-name').value;
+            const desc = document.getElementById('p-desc').value;
+            if(!name || !desc) return alert('กรุณากรอกข้อมูลให้ครบ');
+            
+            const data = {
+                category: document.getElementById('p-category').value,
+                name,
+                image: document.getElementById('p-image').value || '',
+                link: document.getElementById('p-link').value || '',
+                price: parseFloat(document.getElementById('p-price').value) || 0,
+                rating: parseFloat(document.getElementById('p-rating').value) || 5,
+                desc,
+                pros: document.getElementById('p-pros').value.split(',').map(s => s.trim()).filter(s => s),
+                cons: document.getElementById('p-cons').value.split(',').map(s => s.trim()).filter(s => s),
+                createdAt: Date.now()
+            };
+            
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'), data);
+                toggleAdminModal();
+            } catch (err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
+        };
+
+        window.deleteProduct = async (id) => {
+            if (!auth.currentUser) return;
+            if(confirm('ยืนยันการลบ?')) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'reviews', id));
+                } catch (err) { alert("เกิดข้อผิดพลาดในการลบ"); }
+            }
+        };
+
+    </script>
+</body>
+</html>
