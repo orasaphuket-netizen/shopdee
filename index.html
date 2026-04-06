@@ -30,7 +30,7 @@
         .loading-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(255,255,255,0.8);
+            background: rgba(255,255,255,0.9);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -41,9 +41,9 @@
 <body id="main-body">
 
     <div id="loading" class="loading-overlay">
-        <div class="flex flex-col items-center gap-4">
+        <div class="flex flex-col items-center gap-4 text-center p-6">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ee4d2d]"></div>
-            <p class="text-sm text-slate-500">กำลังเชื่อมต่อฐานข้อมูล...</p>
+            <p id="status-text" class="text-sm text-slate-500 font-medium">กำลังเชื่อมต่อฐานข้อมูล...</p>
         </div>
     </div>
 
@@ -78,8 +78,8 @@
     </header>
 
     <div class="sticky top-[72px] bg-white border-b z-40 py-4 shadow-sm">
-        <div class="container mx-auto px-4">
-            <div id="category-tabs" class="flex overflow-x-auto gap-3 pb-2 no-scrollbar"></div>
+        <div class="container mx-auto px-4 text-center">
+            <div id="category-tabs" class="flex overflow-x-auto gap-3 pb-2 no-scrollbar justify-center"></div>
         </div>
     </div>
 
@@ -136,7 +136,7 @@
                         <input type="text" id="p-image" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">ลิงก์ Shopee</label>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">ลิงก์ Shopee (Affiliate)</label>
                         <input type="text" id="p-link" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
                 </div>
@@ -157,11 +157,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-bold text-emerald-600 mb-1 text-xs font-bold uppercase tracking-widest">จุดเด่น (แยกด้วย ,)</label>
-                        <textarea id="p-pros" class="w-full p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm"></textarea>
+                        <textarea id="p-pros" class="w-full p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm" placeholder="ทนทาน, ดีไซน์สวย, แบตอึด"></textarea>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-red-600 mb-1 text-xs font-bold uppercase tracking-widest">ข้อควรระวัง (แยกด้วย ,)</label>
-                        <textarea id="p-cons" class="w-full p-3 bg-red-50 border border-red-100 rounded-xl text-sm"></textarea>
+                        <textarea id="p-cons" class="w-full p-3 bg-red-50 border border-red-100 rounded-xl text-sm" placeholder="ราคาสูง, ชาร์จช้า"></textarea>
                     </div>
                 </div>
             </div>
@@ -191,27 +191,27 @@
              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>
              ReviewMaster
         </div>
-        <p class="text-sm px-4">รวมรีวิวและลิ้งค์ Affiliate สินค้า Shopee เพื่อให้คุณไม่พลาดทุกดีลเด็ด</p>
+        <p class="text-sm px-4 italic">เว็บไซต์รวบรวมรีวิวสินค้า Shopee | © 2024</p>
     </footer>
 
     <!-- Firebase SDKs -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Firebase Config
+        // --- DYNAMIC CONFIGURATION (FOLLOW RULE 1 & RULE 3) ---
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'shopee-review-app';
 
-        // Local Admin Config
+        // Admin Auth Constants
         const ADMIN_EMAIL = "orasaphuket4@gmail.com";
         const ADMIN_PASSWORD = "0621356563";
 
-        // Global State
+        // App State
         let isAdmin = localStorage.getItem('rv_is_admin') === 'true';
         let currentCategory = "ทั้งหมด";
         let products = [];
@@ -219,66 +219,66 @@
         let unsubscribeReviews = null;
         let unsubscribeCategories = null;
 
-        // --- AUTHENTICATION INIT (FOLLOW RULE 3) ---
-        const initAuth = async () => {
+        // --- AUTHENTICATION FLOW (MANDATORY RULE 3) ---
+        const startApp = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
-            } catch (error) {
-                console.error("Authentication failed:", error);
-                document.getElementById('loading').innerHTML = `<p class="text-red-500">การเชื่อมต่อล้มเหลว กรุณารีเฟรชหน้าจอ</p>`;
+            } catch (err) {
+                console.error("Auth init error:", err);
+                document.getElementById('status-text').innerText = "เกิดข้อผิดพลาดในการเชื่อมต่อ (Auth Error)";
             }
         };
 
-        // Watch for auth changes to start listeners
+        // Listen for Auth changes to start Firestore listeners
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                console.log("Authenticated as:", user.uid);
-                startListeners();
+                console.log("Connected successfully:", user.uid);
+                setupFirestoreListeners();
             } else {
-                // If not logged in, wait or attempt login
-                initAuth();
+                startApp();
             }
         });
 
-        // --- FIRESTORE LISTENERS ---
-        function startListeners() {
-            // Guard: Only fetch if authenticated
+        function setupFirestoreListeners() {
             if (!auth.currentUser) return;
 
-            // Clear old listeners if any
+            // Cleanup old listeners
             if (unsubscribeReviews) unsubscribeReviews();
             if (unsubscribeCategories) unsubscribeCategories();
 
-            // Categories Listener (Strict Path Rule 1)
+            // Categories (Rule 1: Path structure)
             const catRef = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
             unsubscribeCategories = onSnapshot(catRef, (snapshot) => {
                 const cloudCats = snapshot.docs.map(doc => doc.data().name);
                 if(cloudCats.length > 0) categories = cloudCats;
                 renderCategories();
-            }, (err) => console.error("Category listener error:", err));
+            }, (err) => {
+                console.error("Category fetch error:", err);
+                document.getElementById('status-text').innerText = "Permission Denied: ตรวจสอบการตั้งค่าฐานข้อมูล";
+            });
 
-            // Reviews Listener (Strict Path Rule 1)
+            // Reviews (Rule 1: Path structure)
             const prodRef = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
             unsubscribeReviews = onSnapshot(prodRef, (snapshot) => {
                 products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 renderProducts();
                 document.getElementById('loading').style.display = 'none';
-            }, (error) => {
-                console.error("Review fetch error:", error);
+            }, (err) => {
+                console.error("Review fetch error:", err);
                 document.getElementById('loading').style.display = 'none';
             });
 
             updateAuthUI();
         }
 
-        // --- Window Exposed Functions ---
+        // --- Global Actions ---
         window.handleAuthClick = () => {
             if (isAdmin) {
-                if(confirm('ต้องการออกจากระบบหรือไม่?')) {
+                if(confirm('ต้องการออกจากระบบ?')) {
                     isAdmin = false;
                     localStorage.setItem('rv_is_admin', 'false');
                     updateAuthUI();
@@ -362,7 +362,7 @@
             container.innerHTML = filtered.map(p => `
                 <div class="bg-white rounded-[2rem] card-shadow overflow-hidden flex flex-col h-full border border-slate-100 transition hover:shadow-xl">
                     <div class="relative h-64 overflow-hidden">
-                        <img src="${p.image}" class="w-full h-full object-cover" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Shopee+Product'">
+                        <img src="${p.image}" class="w-full h-full object-cover" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Product+Image'">
                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur shadow-sm px-3 py-1 rounded-lg text-xs font-bold shopee-text">
                             ${p.category}
                         </div>
@@ -377,18 +377,18 @@
                         <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-4 rounded-2xl border border-slate-100">
                             <div>
                                 <h4 class="text-[10px] font-black text-emerald-600 uppercase mb-2">จุดเด่น</h4>
-                                <ul class="space-y-1">${p.pros.map(pro => `<li class="text-[11px] pro-item">${pro}</li>`).join('')}</ul>
+                                <ul class="space-y-1">${p.pros ? p.pros.map(pro => `<li class="text-[11px] pro-item font-medium">${pro}</li>`).join('') : ''}</ul>
                             </div>
                             <div>
-                                <h4 class="text-[10px] font-black text-red-500 uppercase mb-2">ข้อพิจารณา</h4>
-                                <ul class="space-y-1">${p.cons.map(con => `<li class="text-[11px] con-item">${con}</li>`).join('')}</ul>
+                                <h4 class="text-[10px] font-black text-red-500 uppercase mb-2">ข้อควรระวัง</h4>
+                                <ul class="space-y-1">${p.cons ? p.cons.map(con => `<li class="text-[11px] con-item font-medium">${con}</li>`).join('') : ''}</ul>
                             </div>
                         </div>
                         <div class="mt-auto flex gap-2">
-                            <a href="${p.link}" target="_blank" class="flex-grow flex items-center justify-center shopee-orange text-white py-4 rounded-2xl font-bold shadow-lg shadow-orange-100 transition hover:brightness-110 active:scale-95">
-                                พิกัดสินค้า Shopee
+                            <a href="${p.link}" target="_blank" class="flex-grow flex items-center justify-center shopee-orange text-white py-4 rounded-2xl font-bold shadow-lg shadow-orange-100 hover:brightness-110 active:scale-95 transition">
+                                ดูสินค้าบน Shopee
                             </a>
-                            ${isAdmin ? `<button onclick="window.deleteProduct('${p.id}')" class="p-4 bg-slate-100 rounded-2xl text-red-500 hover:bg-red-50 transition">
+                            ${isAdmin ? `<button onclick="window.deleteProduct('${p.id}')" class="p-4 bg-slate-100 rounded-2xl text-red-400 hover:text-red-600 transition">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                             </button>` : ''}
                         </div>
@@ -398,17 +398,17 @@
         }
 
         window.saveCategory = async () => {
-            if (!auth.currentUser) return;
+            if(!auth.currentUser) return;
             const name = document.getElementById('new-category-name').value.trim();
             if(!name) return;
             try {
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), { name });
                 toggleCategoryModal();
-            } catch (err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
+            } catch (err) { alert("บันทึกล้มเหลว: " + err.message); }
         };
 
         window.saveProduct = async () => {
-            if (!auth.currentUser) return;
+            if(!auth.currentUser) return;
             const name = document.getElementById('p-name').value;
             const desc = document.getElementById('p-desc').value;
             if(!name || !desc) return alert('กรุณากรอกข้อมูลให้ครบ');
@@ -429,18 +429,17 @@
             try {
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'), data);
                 toggleAdminModal();
-            } catch (err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
+            } catch (err) { alert("บันทึกล้มเหลว: " + err.message); }
         };
 
         window.deleteProduct = async (id) => {
-            if (!auth.currentUser) return;
+            if(!auth.currentUser) return;
             if(confirm('ยืนยันการลบ?')) {
                 try {
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'reviews', id));
-                } catch (err) { alert("เกิดข้อผิดพลาดในการลบ"); }
+                } catch (err) { alert("ลบล้มเหลว: " + err.message); }
             }
         };
-
     </script>
 </body>
 </html>
