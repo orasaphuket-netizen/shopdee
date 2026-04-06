@@ -43,7 +43,8 @@
     <div id="loading" class="loading-overlay">
         <div class="flex flex-col items-center gap-4 text-center p-6">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ee4d2d]"></div>
-            <p id="status-text" class="text-sm text-slate-500 font-medium">กำลังเชื่อมต่อฐานข้อมูล...</p>
+            <p id="status-text" class="text-sm text-slate-500 font-medium tracking-wide">กำลังเชื่อมต่อฐานข้อมูล...</p>
+            <button id="retry-btn" onclick="location.reload()" class="hidden mt-2 text-xs text-[#ee4d2d] underline">ลองใหม่อีกครั้ง</button>
         </div>
     </div>
 
@@ -107,7 +108,7 @@
                     <label class="block text-sm font-bold text-slate-700 mb-1">รหัสผ่าน</label>
                     <input type="password" id="login-pass" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
-                <button onclick="processLogin()" class="w-full shopee-orange text-white py-3 rounded-xl font-bold mt-4 shadow-lg shadow-orange-200">เข้าสู่ระบบ</button>
+                <button onclick="processLogin()" class="w-full shopee-orange text-white py-3 rounded-xl font-bold mt-4 shadow-lg shadow-orange-200 transition active:scale-95">เข้าสู่ระบบ</button>
             </div>
         </div>
     </div>
@@ -123,61 +124,61 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">หมวดหมู่</label>
-                        <select id="p-category" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl"></select>
+                        <select id="p-category" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none"></select>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">ชื่อสินค้า</label>
-                        <input type="text" id="p-name" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="text" id="p-name" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">URL รูปภาพ</label>
-                        <input type="text" id="p-image" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="text" id="p-image" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">ลิงก์ Shopee (Affiliate)</label>
-                        <input type="text" id="p-link" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="text" id="p-link" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">ราคา (฿)</label>
-                        <input type="number" id="p-price" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="number" id="p-price" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">คะแนน (1-5)</label>
-                        <input type="number" id="p-rating" step="0.1" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="number" id="p-rating" step="0.1" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-1">รีวิวเจาะลึก</label>
-                    <textarea id="p-desc" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl" rows="4"></textarea>
+                    <textarea id="p-desc" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none" rows="4"></textarea>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-bold text-emerald-600 mb-1 text-xs font-bold uppercase tracking-widest">จุดเด่น (แยกด้วย ,)</label>
-                        <textarea id="p-pros" class="w-full p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm" placeholder="ทนทาน, ดีไซน์สวย, แบตอึด"></textarea>
+                        <textarea id="p-pros" class="w-full p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm outline-none" placeholder="ทนทาน, ดีไซน์สวย, แบตอึด"></textarea>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-red-600 mb-1 text-xs font-bold uppercase tracking-widest">ข้อควรระวัง (แยกด้วย ,)</label>
-                        <textarea id="p-cons" class="w-full p-3 bg-red-50 border border-red-100 rounded-xl text-sm" placeholder="ราคาสูง, ชาร์จช้า"></textarea>
+                        <textarea id="p-cons" class="w-full p-3 bg-red-50 border border-red-100 rounded-xl text-sm outline-none" placeholder="ราคาสูง, ชาร์จช้า"></textarea>
                     </div>
                 </div>
             </div>
             <div class="p-6 border-t flex gap-4 bg-slate-50">
                 <button onclick="saveProduct()" class="flex-[2] shopee-orange text-white py-4 rounded-2xl font-bold shadow-lg shadow-orange-200 transition transform active:scale-[0.98]">เผยแพร่รีวิว</button>
-                <button onclick="toggleAdminModal()" class="flex-1 bg-white border border-slate-200 text-slate-600 py-4 rounded-2xl font-bold">ยกเลิก</button>
+                <button onclick="toggleAdminModal()" class="flex-1 bg-white border border-slate-200 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-50">ยกเลิก</button>
             </div>
         </div>
     </div>
 
     <!-- Category Modal -->
     <div id="categoryModal" class="fixed inset-0 bg-slate-900/60 hidden flex items-center justify-center z-[110] p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
+        <div class="bg-white rounded-3xl w-full max-sm shadow-2xl overflow-hidden">
             <div class="p-6 border-b flex justify-between items-center bg-slate-50">
                 <h3 class="text-xl font-bold text-slate-800">เพิ่มหมวดหมู่</h3>
-                <button onclick="toggleCategoryModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
+                <button onclick="toggleCategoryModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
             </div>
             <div class="p-6 space-y-4">
                 <input type="text" id="new-category-name" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500" placeholder="ชื่อหมวดหมู่">
@@ -200,8 +201,14 @@
         import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // --- DYNAMIC CONFIGURATION (FOLLOW RULE 1 & RULE 3) ---
-        const firebaseConfig = JSON.parse(__firebase_config);
+        // --- DYNAMIC CONFIGURATION ---
+        let firebaseConfig = {};
+        try {
+            firebaseConfig = JSON.parse(__firebase_config);
+        } catch (e) {
+            console.error("Firebase config parsing error:", e);
+        }
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -219,7 +226,7 @@
         let unsubscribeReviews = null;
         let unsubscribeCategories = null;
 
-        // --- AUTHENTICATION FLOW (MANDATORY RULE 3) ---
+        // --- AUTHENTICATION FLOW ---
         const startApp = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -229,11 +236,28 @@
                 }
             } catch (err) {
                 console.error("Auth init error:", err);
-                document.getElementById('status-text').innerText = "เกิดข้อผิดพลาดในการเชื่อมต่อ (Auth Error)";
+                showErrorStatus("การเชื่อมต่อล้มเหลว (Auth Error)");
             }
         };
 
-        // Listen for Auth changes to start Firestore listeners
+        // Timeout fallback: hide loading if it takes too long
+        const loadingTimeout = setTimeout(() => {
+            if (document.getElementById('loading').style.display !== 'none') {
+                showErrorStatus("เชื่อมต่อนานเกินไป กรุณารีเฟรชหน้าจอ");
+                document.getElementById('retry-btn').classList.remove('hidden');
+            }
+        }, 8000);
+
+        function showErrorStatus(msg) {
+            document.getElementById('status-text').innerText = msg;
+            document.getElementById('status-text').classList.add('text-red-500');
+        }
+
+        function hideLoading() {
+            clearTimeout(loadingTimeout);
+            document.getElementById('loading').style.display = 'none';
+        }
+
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 console.log("Connected successfully:", user.uid);
@@ -246,11 +270,10 @@
         function setupFirestoreListeners() {
             if (!auth.currentUser) return;
 
-            // Cleanup old listeners
             if (unsubscribeReviews) unsubscribeReviews();
             if (unsubscribeCategories) unsubscribeCategories();
 
-            // Categories (Rule 1: Path structure)
+            // Categories
             const catRef = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
             unsubscribeCategories = onSnapshot(catRef, (snapshot) => {
                 const cloudCats = snapshot.docs.map(doc => doc.data().name);
@@ -258,18 +281,18 @@
                 renderCategories();
             }, (err) => {
                 console.error("Category fetch error:", err);
-                document.getElementById('status-text').innerText = "Permission Denied: ตรวจสอบการตั้งค่าฐานข้อมูล";
+                showErrorStatus("Permission Denied: ตรวจสอบสิทธิ์การเข้าถึงฐานข้อมูล");
             });
 
-            // Reviews (Rule 1: Path structure)
+            // Reviews
             const prodRef = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
             unsubscribeReviews = onSnapshot(prodRef, (snapshot) => {
                 products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 renderProducts();
-                document.getElementById('loading').style.display = 'none';
+                hideLoading();
             }, (err) => {
                 console.error("Review fetch error:", err);
-                document.getElementById('loading').style.display = 'none';
+                hideLoading();
             });
 
             updateAuthUI();
@@ -361,14 +384,14 @@
             empty.classList.add('hidden');
             container.innerHTML = filtered.map(p => `
                 <div class="bg-white rounded-[2rem] card-shadow overflow-hidden flex flex-col h-full border border-slate-100 transition hover:shadow-xl">
-                    <div class="relative h-64 overflow-hidden">
+                    <div class="relative h-64 overflow-hidden bg-slate-200">
                         <img src="${p.image}" class="w-full h-full object-cover" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Product+Image'">
                         <div class="absolute top-4 left-4 bg-white/90 backdrop-blur shadow-sm px-3 py-1 rounded-lg text-xs font-bold shopee-text">
                             ${p.category}
                         </div>
                     </div>
                     <div class="p-8 flex-grow flex flex-col">
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">${p.name}</h3>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2 leading-tight">${p.name}</h3>
                         <div class="flex items-center gap-3 mb-4">
                             <span class="text-2xl font-bold shopee-text">฿${Number(p.price).toLocaleString()}</span>
                             <div class="text-sm">${renderStars(p.rating)} <span class="text-slate-400 text-xs ml-1">${p.rating}</span></div>
@@ -376,19 +399,19 @@
                         <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"${p.desc}"</p>
                         <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-4 rounded-2xl border border-slate-100">
                             <div>
-                                <h4 class="text-[10px] font-black text-emerald-600 uppercase mb-2">จุดเด่น</h4>
-                                <ul class="space-y-1">${p.pros ? p.pros.map(pro => `<li class="text-[11px] pro-item font-medium">${pro}</li>`).join('') : ''}</ul>
+                                <h4 class="text-[10px] font-black text-emerald-600 uppercase mb-2 tracking-widest">จุดเด่น</h4>
+                                <ul class="space-y-1">${p.pros ? p.pros.map(pro => `<li class="text-[11px] pro-item font-medium text-slate-700">${pro}</li>`).join('') : ''}</ul>
                             </div>
                             <div>
-                                <h4 class="text-[10px] font-black text-red-500 uppercase mb-2">ข้อควรระวัง</h4>
-                                <ul class="space-y-1">${p.cons ? p.cons.map(con => `<li class="text-[11px] con-item font-medium">${con}</li>`).join('') : ''}</ul>
+                                <h4 class="text-[10px] font-black text-red-500 uppercase mb-2 tracking-widest">ข้อควรระวัง</h4>
+                                <ul class="space-y-1">${p.cons ? p.cons.map(con => `<li class="text-[11px] con-item font-medium text-slate-700">${con}</li>`).join('') : ''}</ul>
                             </div>
                         </div>
                         <div class="mt-auto flex gap-2">
                             <a href="${p.link}" target="_blank" class="flex-grow flex items-center justify-center shopee-orange text-white py-4 rounded-2xl font-bold shadow-lg shadow-orange-100 hover:brightness-110 active:scale-95 transition">
                                 ดูสินค้าบน Shopee
                             </a>
-                            ${isAdmin ? `<button onclick="window.deleteProduct('${p.id}')" class="p-4 bg-slate-100 rounded-2xl text-red-400 hover:text-red-600 transition">
+                            ${isAdmin ? `<button onclick="window.deleteProduct('${p.id}')" class="p-4 bg-slate-100 rounded-2xl text-red-400 hover:text-red-600 hover:bg-red-50 transition">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                             </button>` : ''}
                         </div>
